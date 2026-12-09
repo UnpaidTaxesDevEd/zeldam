@@ -32,7 +32,7 @@
 ---
 
 ## 🚀 How to Play
-1. Head over to the **[Live Demo](https://github.io)**.
+1. Head over to the **[Live Demo]([https://github.io)](https://unpaidtaxesdeved.github.io/zeldam/)**.
 2. Load your local *Link's Awakening* (.gb/.gbc) ROM file.
 3. Share the invite link with a friend or enter a Room ID to join.
 
@@ -45,6 +45,6 @@ This project contains **only** application code. **No Nintendo assets, BIOS file
 
 <div align="center">
 
-Built with 💚 by **[UnpaidTaxesDevEd](https://github.com)** · Licensed under the [MIT License](LICENSE)
+Built with 💚 by **[UnpaidTaxesDevEd]([https://github.com](https://github.com/UnpaidTaxesDevEd))** · Licensed under the [MIT License](LICENSE)
 
 </div>
