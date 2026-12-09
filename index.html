@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Koholint Link · Link's Awakening Multiplayer</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0e1f;--panel:#171c3b;--line:#37408a;--fg:#eef1ff;--dim:#8f9bc9;--acc:#8bdc3f;--red:#ee3b4a;--blue:#4a7bff;--green:#4ade80;--ink:#10142b;--pix:"Press Start 2P","Courier New",monospace}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;color:var(--fg);font:13px/1.45 "Courier New",ui-monospace,monospace;padding:20px 14px 40px;
+background:radial-gradient(900px 500px at 12% -10%,#2a2f6e66,transparent 60%),radial-gradient(800px 500px at 100% 0,#7a1f4a55,transparent 55%),repeating-linear-gradient(0deg,#ffffff07 0 1px,transparent 1px 4px),var(--bg)}
+#app{max-width:1060px;margin:0 auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.logo{display:flex;align-items:center;gap:14px}
+.ball{width:34px;height:44px;flex:none;background:linear-gradient(135deg,#d7ff9a,#3fbf3f 55%,#1f7a2e);clip-path:polygon(50% 0,100% 28%,100% 72%,50% 100%,0 72%,0 28%);filter:drop-shadow(0 0 8px #8bdc3f99)}
+h1{font:16px var(--pix);margin:0;color:var(--acc);text-shadow:3px 3px 0 #000b;letter-spacing:1px}
+.logo p{margin:6px 0 0;color:var(--dim);font-size:12px}
+.link{font:9px var(--pix);display:flex;align-items:center;gap:9px;background:var(--panel);border:3px solid var(--line);padding:9px 12px;border-radius:6px;box-shadow:4px 4px 0 #000a}
+#led{width:11px;height:11px;border-radius:50%;background:#5b5f7a;box-shadow:inset 0 0 0 2px #0006}
+#led.on{background:var(--green);box-shadow:0 0 10px var(--green)}
+main{display:grid;grid-template-columns:minmax(0,688px) minmax(290px,1fr);gap:24px;align-items:start}
+@media(max-width:1020px){main{grid-template-columns:minmax(0,1fr)}}
+
+.console{background:linear-gradient(160deg,#dedacd,#b7b3a6);border-radius:14px 14px 56px 14px;padding:20px 20px 22px;box-shadow:inset 0 0 0 3px #f3f0e7,0 0 0 4px var(--ink),9px 9px 0 4px #000a}
+.bezel{background:#343a63;border-radius:10px 10px 40px 10px;padding:12px 18px 14px;box-shadow:inset 0 0 0 3px #1f2447}
+.bezTop{display:flex;justify-content:space-between;font:7px var(--pix);color:#9aa3d6;margin-bottom:9px;letter-spacing:1px}
+.bezTop i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--red);box-shadow:0 0 7px var(--red);margin-right:7px}
+#stage{position:relative;width:640px;max-width:100%;aspect-ratio:10/9;background:#000;border:4px solid #0a0c1c;border-radius:4px;margin:0 auto;box-shadow:0 0 0 2px #00000055}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+#overlayCanvas{pointer-events:none}
+.bezBot{font:8px var(--pix);color:#c9cdf0;text-align:center;margin-top:11px;letter-spacing:3px}
+.keys{display:flex;flex-wrap:wrap;gap:10px 16px;margin-top:18px;justify-content:center;color:#2b2e44;font-size:12px}
+kbd{font:8px var(--pix);background:#f6f3ea;color:var(--ink);padding:5px 7px;border-radius:5px;border:2px solid var(--ink);box-shadow:0 3px 0 #8d897c;margin-right:3px}
+
+#status{position:relative;margin-top:20px;background:#f8f8f0;color:var(--ink);font-weight:bold;border:4px solid var(--ink);border-radius:8px;padding:11px 34px 11px 14px;box-shadow:0 0 0 3px #f8f8f0,0 0 0 6px var(--ink),6px 6px 0 6px #000a}
+#status::after{content:"▼";position:absolute;right:12px;bottom:8px;font-size:11px;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.readout{margin-top:22px;background:#080b1a;border:2px solid var(--line);border-radius:6px;padding:9px 11px;font-size:11px;word-break:break-word;box-shadow:inset 0 0 18px #0008}
+.readout #ramInfo{color:#7ee0a5}.readout #netInfo{color:#8fb4ff;margin-top:4px}
+
+.side{display:grid;gap:20px}
+.card{background:var(--panel);border:3px solid var(--line);border-radius:10px;box-shadow:6px 6px 0 #000a;overflow:hidden}
+.card h2{margin:0;font:9px var(--pix);color:var(--ink);background:linear-gradient(90deg,var(--acc),#d4f27a);padding:10px 12px;letter-spacing:1px;display:flex;justify-content:space-between;align-items:center}
+.card .body{padding:12px;display:grid;gap:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>input{flex:1}
+.field{display:grid;gap:5px;color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:1px}
+input[type=text]{background:#0b0e22;color:var(--fg);border:3px solid #2c3470;border-radius:6px;padding:7px 9px;font:inherit;min-width:0;width:100%}
+input[type=text]:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 3px #8bdc3f33}
+button,label.btn{background:var(--acc);color:var(--ink);border:3px solid var(--ink);border-radius:6px;padding:7px 11px;font:700 12px "Courier New",monospace;cursor:pointer;box-shadow:0 4px 0 #4c8a1b;display:inline-block;transition:filter .1s}
+button:hover,label.btn:hover{filter:brightness(1.1)}
+button:active,label.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #4c8a1b}
+.blue{background:var(--blue);color:#fff;box-shadow:0 4px 0 #2748a8}.blue:active{box-shadow:0 1px 0 #2748a8}
+.red{background:var(--red);color:#fff;box-shadow:0 4px 0 #a01f2b}.red:active{box-shadow:0 1px 0 #a01f2b}
+[hidden]{display:none!important}
+.hue{-webkit-appearance:none;appearance:none;height:14px;border-radius:7px;border:2px solid var(--ink);width:100%;padding:0;background:linear-gradient(90deg,hsl(0 80% 55%),hsl(60 80% 55%),hsl(120 80% 55%),hsl(180 80% 55%),hsl(240 80% 55%),hsl(300 80% 55%),hsl(360 80% 55%))}
+.hue::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:24px;background:#fff;border:3px solid var(--ink);border-radius:4px}
+.hue::-moz-range-thumb{width:14px;height:24px;background:#fff;border:3px solid var(--ink);border-radius:4px}
+.badges,.party{display:flex;gap:7px;flex-wrap:wrap}
+.bdg{width:28px;height:28px;border-radius:50%;border:3px solid #2c3470;background:#0b0e22;color:#4b5584;font:8px var(--pix);display:grid;place-items:center}
+.bdg.on{background:var(--c);border-color:var(--ink);color:var(--ink);box-shadow:0 0 8px var(--c)}
+.hearts{display:flex;flex-wrap:wrap;gap:2px;font-size:22px;line-height:1;min-height:24px}
+.h{color:#3a3f66}.h.full{color:#ee3b4a;text-shadow:0 0 6px #ee3b4a88}
+.h.half{background:linear-gradient(90deg,#ee3b4a 50%,#3a3f66 50%);-webkit-background-clip:text;background-clip:text;color:transparent}
+#dgInfo{color:var(--dim);font-size:12px}
+.pid{background:#0b0e22;border:3px dashed #2c3470;border-radius:6px;padding:7px 9px;color:var(--acc);font-size:12px;word-break:break-all}
+#players{list-style:none;margin:0;padding:0;max-height:140px;overflow:auto}
+#players li{display:flex;justify-content:space-between;gap:8px;padding:5px 4px;border-bottom:1px dashed #2c3470;font-size:12px}
+#players li::before{content:"";width:8px;height:8px;background:var(--blue);margin:5px 6px 0 0;flex:none}
+#players li span:first-of-type{flex:1}#players li span:last-child{color:var(--dim)}
+#players .me,#players .me span:first-of-type{color:var(--acc)}#players .me::before{background:var(--acc)}
+#chatLog{height:210px;overflow-y:auto;background:#080b1a;border:3px solid #2c3470;border-radius:6px;padding:6px 8px;font-size:13px;word-break:break-word;background-image:repeating-linear-gradient(0deg,#ffffff05 0 1px,transparent 1px 3px)}
+#chatLog div{margin:3px 0}
+#chatLog .t{color:#5a6a85;margin-right:6px;font-size:11px}
+#chatLog .n{font-weight:bold;margin-right:6px}
+#chatLog .sys{color:var(--dim);font-style:italic}
+*::-webkit-scrollbar{width:9px}*::-webkit-scrollbar-thumb{background:var(--line);border-radius:5px}*::-webkit-scrollbar-track{background:#0000}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="logo"><span class="ball"></span><div><h1>KOHOLINT LINK</h1><p>The Legend of Zelda: Link's Awakening · Multiplayer Overworld</p></div></div>
+    <div class="link"><span id="led"></span><span id="ledText">OFFLINE</span></div>
+  </header>
+
+  <main>
+    <section>
+      <div class="console">
+        <div class="bezel">
+          <div class="bezTop"><span><i></i>POWER</span><span>DOT MATRIX · LINK PLAY</span></div>
+          <div id="stage">
+            <canvas id="gbCanvas" width="160" height="144"></canvas>
+            <canvas id="overlayCanvas" width="640" height="576"></canvas>
+          </div>
+          <div class="bezBot">STEREO SOUND</div>
+        </div>
+        <div class="keys">
+          <span><kbd>←↑↓→</kbd><kbd>WASD</kbd> Move</span><span><kbd>Z</kbd> A</span><span><kbd>X</kbd> B</span>
+          <span><kbd>Space</kbd> Start</span><span><kbd>Shift</kbd> Select</span><span><kbd>Enter</kbd> Chat</span>
+        </div>
+      </div>
+      <div id="status">Load your own Link's Awakening (.gb / DX .gbc) ROM to begin.</div>
+      <div class="readout"><div id="ramInfo">RAM: waiting for ROM…</div><div id="netInfo">net: …</div></div>
+    </section>
+
+    <aside class="side">
+      <div class="card"><h2>LINK</h2><div class="body">
+        <label class="field">Name<input type="text" id="nameInput" maxlength="12"></label>
+        <label class="field">Tunic colour<input type="range" id="hueInput" class="hue" min="0" max="359"></label>
+        <div class="row">
+          <label class="btn blue">Load ROM (.gb/.gbc)<input type="file" id="romInput" accept=".gb,.gbc" hidden></label>
+          <button id="resumeBtn" hidden></button><button id="forgetBtn" class="red" hidden title="Remove the saved ROM from this browser">🗑</button>
+          <button id="muteBtn">🔊 Sound: On</button>
+        </div>
+        <div class="row">
+          <button id="expBtn" title="Profile (name, colour) + current game save">⬇ Export .redm</button>
+          <label class="btn">⬆ Import .redm<input type="file" id="impInput" accept=".redm" hidden></label>
+        </div>
+      </div></div>
+
+      <div class="card"><h2>HEARTS &amp; DUNGEONS</h2><div class="body"><div class="hearts" id="hearts"></div><div id="dgInfo"></div><div class="badges" id="badges" title="Dungeon instruments"></div></div></div>
+
+      <div class="card"><h2>ROOM</h2><div class="body">
+        <div class="field">Your Room ID<div class="pid" id="pid">connecting…</div></div>
+        <div class="row"><button id="copyBtn">Copy Invite Link</button>
+          <button id="ghostBtn" class="red" title="Spawns a second PeerJS peer in this tab that joins your room like a real player">👻 Summon Ghost</button></div>
+        <div class="row"><input type="text" id="joinInput" placeholder="Friend's Peer ID"><button id="joinBtn" class="blue">Join Room</button></div>
+      </div></div>
+
+      <div class="card"><h2>ONLINE <span>(<span id="count">1</span>)</span></h2><div class="body"><ul id="players"></ul></div></div>
+
+      <div class="card"><h2>CHAT</h2><div class="body">
+        <div id="chatLog" aria-live="polite"></div>
+        <div class="row"><input type="text" id="chatInput" maxlength="100" placeholder="Enter to focus · Enter sends · Esc cancels"><button id="sendBtn">Send</button></div>
+      </div></div>
+    </aside>
+  </main>
+</div>
+
+<script type="module">
+import { WasmBoy } from "https://esm.sh/wasmboy@0.7.1";
+import Peer from "https://esm.sh/peerjs@1.5.4";
+
+/* ---------- helpers ---------- */
+const $ = id => document.getElementById(id);
+const gbCanvas = $('gbCanvas'), ov = $('overlayCanvas'), octx = ov.getContext('2d');
+const setStatus = s => $('status').textContent = s;
+const DUNGEONS = {0:'Tail Cave',1:'Bottle Grotto',2:'Key Cavern',3:"Angler's Tunnel",4:"Catfish's Maw",5:'Face Shrine',6:"Eagle's Tower",7:'Turtle Rock',255:'Color Dungeon'};
+const hex = n => '0x' + n.toString(16).toUpperCase().padStart(2, '0');
+const locName = o => o.ind ? (DUNGEONS[o.dg] || 'Indoors ' + hex(o.dg || 0)) + ' · room ' + hex(o.room || 0) : 'Overworld · screen ' + hex(o.room || 0);
+const sameRoom = (a, b) => !!a.ind === !!b.ind && (!a.ind || a.dg === b.dg) && a.room === b.room;   // fixed single-screen rooms
+const hue = id => { let h = 0; for (const ch of String(id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h % 360; };
+const clean = (s, n) => String(s ?? '').replace(/[\u0000-\u001f]/g, '').slice(0, n);
+const num = v => Number.isFinite(+v) ? +v : 0;
+const FONT = '"Press Start 2P", "Courier New", monospace';
+try { document.fonts && document.fonts.load('10px "Press Start 2P"'); } catch {}
+
+/* ---------- audio mute (route all audio through one master gain) ---------- */
+let muted = false; const gains = [], gmap = new WeakMap();
+const origConnect = AudioNode.prototype.connect;
+AudioNode.prototype.connect = function (dest, ...a) {
+  if (typeof AudioDestinationNode !== 'undefined' && dest instanceof AudioDestinationNode) {
+    let g = gmap.get(this.context);
+    if (!g) { g = this.context.createGain(); origConnect.call(g, dest); gmap.set(this.context, g); gains.push(g); }
+    g.gain.value = muted ? 0 : 1;
+    return origConnect.call(this, g, ...a);
+  }
+  return origConnect.call(this, dest, ...a);
+};
+$('muteBtn').onclick = () => {
+  muted = !muted; gains.forEach(g => g.gain.value = muted ? 0 : 1);
+  $('muteBtn').textContent = muted ? '🔇 Sound: Off' : '🔊 Sound: On';
+};
+
+/* ---------- emulator ---------- */
+let romLoaded = false, ramOk = false, lastCbAt = 0;
+const cfg = {
+  headless: false, isGbcEnabled: true, useGbcWhenAvailable: true, useGbcWhenOptional: true,
+  isAudioEnabled: true, frameSkip: 0,
+  audioBatchProcessing: true, timersBatchProcessing: false, audioAccumulateSamplesPerFrame: 2048,
+  graphicsBatchProcessing: false, graphicsDisableScanlineRendering: false,
+  tileRendering: true, tileCaching: true, gameboyFrameRate: 60,
+  updateGraphicsCallback: () => { lastCbAt = performance.now(); frameTick(); },   // overlay drawn from WasmBoy's frame callback
+  updateAudioCallback: false, saveStateCallback: false
+};
+/* ---- IndexedDB (ROM stays in this browser only; it is never uploaded or shared) ---- */
+const idb = () => new Promise((res, rej) => { const q = indexedDB.open('koholint', 1); q.onupgradeneeded = () => q.result.createObjectStore('kv'); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
+const kv = async (mode, fn) => { const db = await idb(); return new Promise((res, rej) => { const r = fn(db.transaction('kv', mode).objectStore('kv')); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); };
+const kvGet = k => kv('readonly', st => st.get(k)), kvSet = (k, v) => kv('readwrite', st => st.put(v, k)), kvDel = k => kv('readwrite', st => st.delete(k));
+let pendingState = null;
+async function startRom(buf, name) {
+  try {
+    setStatus('Loading ROM…');
+    await WasmBoy.config(cfg, gbCanvas);
+    WasmBoy.disableDefaultJoypad && WasmBoy.disableDefaultJoypad(); // we map keys ourselves (WASD + chat blocking)
+    await WasmBoy.loadROM(new Uint8Array(buf));
+    await WasmBoy.play();
+    romLoaded = true; lockedHow = null; cand = null; setStatus('Running: ' + name);
+    if (pendingState) { const st = pendingState; pendingState = null; await WasmBoy.loadState(st); setStatus('Save from .redm applied.'); }
+  } catch (err) { console.error(err); setStatus('ROM load failed: ' + err.message); }
+}
+function showSaved(r) { $('resumeBtn').hidden = $('forgetBtn').hidden = !r; if (r) $('resumeBtn').textContent = '▶ Resume: ' + r.name; }
+$('romInput').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const buf = await f.arrayBuffer();
+  try { await kvSet('rom', { name: f.name, buf }); showSaved({ name: f.name }); } catch (err) { console.warn('could not store ROM', err); }
+  startRom(buf, f.name);
+};
+$('resumeBtn').onclick = async () => { const r = await kvGet('rom'); if (r) startRom(r.buf, r.name); };
+$('forgetBtn').onclick = async () => { await kvDel('rom'); showSaved(null); setStatus('Saved ROM removed from this browser.'); };
+kvGet('rom').then(showSaved).catch(() => {});
+
+/* ---- .redm profile + save export/import (ROM itself is never included) ---- */
+const b64 = u8 => { let t = ''; for (let i = 0; i < u8.length; i += 0x8000) t += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(t); };
+const unb64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+$('expBtn').onclick = async () => {
+  const prof = { app: 'koholint', v: 1, name: me.name, hue: me.hue, date: Date.now() };
+  try { if (romLoaded) { prof.state = await WasmBoy.saveState(); try { await WasmBoy.play(); } catch {} } } catch (err) { console.warn('saveState failed', err); }
+  const json = JSON.stringify(prof, (k, v) => ArrayBuffer.isView(v) ? { __u8: b64(new Uint8Array(v.buffer, v.byteOffset, v.byteLength)) } : v);
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+  a.download = (me.name || 'trainer') + '.redm'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  setStatus(prof.state ? 'Exported profile + save.' : 'Exported profile (no game running, so no save included).');
+};
+$('impInput').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const q = JSON.parse(await f.text(), (k, v) => v && typeof v === 'object' && v.__u8 ? unb64(v.__u8) : v);
+    if (q.app !== 'koholint') throw new Error('not a .redm file');
+    if (q.name) { me.name = clean(q.name, 12) || me.name; $('nameInput').value = me.name; try { localStorage.setItem('pk-name', me.name); } catch {} }
+    if (q.hue != null) { me.hue = num(q.hue); $('hueInput').value = me.hue; try { localStorage.setItem('pk-hue', me.hue); } catch {} }
+    if (q.state) {
+      if (romLoaded) { await WasmBoy.loadState(q.state); setStatus('Profile + save imported.'); }
+      else { pendingState = q.state; setStatus('Profile imported. The save applies when you load/resume the ROM.'); }
+    } else setStatus('Profile imported.');
+  } catch (err) { setStatus('Import failed: ' + err.message); }
+};
+
+/* ---------- keyboard → joypad ---------- */
+const KEYMAP = { ArrowUp:'UP', KeyW:'UP', ArrowDown:'DOWN', KeyS:'DOWN', ArrowLeft:'LEFT', KeyA:'LEFT', ArrowRight:'RIGHT', KeyD:'RIGHT',
+  KeyZ:'A', KeyX:'B', Space:'START', ShiftLeft:'SELECT', ShiftRight:'SELECT' };
+const pad = { UP:false, RIGHT:false, DOWN:false, LEFT:false, A:false, B:false, SELECT:false, START:false };
+const pushPad = () => { if (romLoaded) try { WasmBoy.setJoypadState({ ...pad }); } catch {} };
+const chatInput = $('chatInput');
+const typing = () => document.activeElement && document.activeElement.tagName === 'INPUT' && document.activeElement.type === 'text';
+const releaseAll = () => { for (const k in pad) pad[k] = false; pushPad(); };
+addEventListener('keydown', e => {
+  if (typing()) return;                       // typing in any text box: nothing reaches the emulator
+  if (e.code === 'Enter') { e.preventDefault(); releaseAll(); chatInput.focus(); return; }
+  const k = KEYMAP[e.code]; if (!k) return;
+  e.preventDefault(); if (!pad[k]) { pad[k] = true; pushPad(); }
+});
+addEventListener('keyup', e => {
+  const k = KEYMAP[e.code]; if (!k) return;
+  if (typing()) { return; }
+  e.preventDefault(); pad[k] = false; pushPad();
+});
+addEventListener('blur', releaseAll);
+document.querySelectorAll('input[type=text]').forEach(i => {
+  i.addEventListener('keydown', e => e.stopPropagation());
+  i.addEventListener('keyup', e => e.stopPropagation());
+  i.addEventListener('focus', releaseAll);
+});
+
+/* ---------- RAM hooks (Link's Awakening) ---------- */
+let ramFails = 0, lastHow = '', lockedHow = null, cand = null;
+const ramInfo = $('ramInfo');
+const num_ = v => { const n = (v && typeof v === 'object') ? (v.response ?? v.result ?? v.value) : v; return Number.isFinite(+n) ? +n : null; };
+// Only trust a memory mapping that yields Zelda-shaped values (1-14 hearts, X<=159, Y<=127, dir 0-3, indoor 0/1).
+const plausible = g => { const mh = g(0xDB5B), hp = g(0xDB5A), hearts = mh > 20 ? mh / 8 : mh;
+  return hearts >= 1 && hearts <= 14 && hp <= hearts * 8 + 8 && g(0xFF98) <= 168 && g(0xFF99) <= 144 && g(0xFF9E) <= 3 && g(0xDBA5) <= 1; };
+async function buildCands() {
+  const W = WasmBoy, c = [];
+  try {
+    const loc = W._getWasmConstant ? num_(await W._getWasmConstant('GAMEBOY_INTERNAL_MEMORY_LOCATION')) : null;
+    if (loc !== null) c.push({ n: 'GB@0000', off: a => loc + a }, { n: 'GB@8000', off: a => loc + a - 0x8000 });
+  } catch {}
+  try {
+    if (W._runWasmExport) {
+      const o1 = num_(await W._runWasmExport('getWasmBoyOffsetFromGameBoyOffset', [0xDB00])), o2 = num_(await W._runWasmExport('getWasmBoyOffsetFromGameBoyOffset', [0xFF80]));
+      if (o1 !== null && o2 !== null) c.push({ n: 'core-export', off: a => a >= 0xFF80 ? o2 + a - 0xFF80 : o1 + a - 0xDB00 });
+    }
+  } catch {}
+  return c;
+}
+async function readWith(cd) {   // two small slices: WRAM 0xDB00-0xDBFF (health, instruments, indoor flag) + HRAM 0xFF80-0xFFFF
+  const w = await WasmBoy._getWasmMemorySection(cd.off(0xDB00), cd.off(0xDB00) + 0x100);
+  const h = await WasmBoy._getWasmMemorySection(cd.off(0xFF80), cd.off(0xFF80) + 0x80);
+  if (!w || !h || w.length < 0x100 || h.length < 0x80) return null;
+  return a => a >= 0xFF80 ? h[a - 0xFF80] : w[a - 0xDB00];
+}
+async function readRam() {
+  const W = WasmBoy;
+  if (!W._getWasmMemorySection) {
+    const names = [...new Set([...Object.getOwnPropertyNames(W), ...Object.getOwnPropertyNames(Object.getPrototypeOf(W) || {})])].filter(k => /^_|memory|state|wasm/i.test(k)).join(', ');
+    throw new Error('no _getWasmMemorySection. WasmBoy exposes: ' + names);
+  }
+  if (!cand || !cand.length) { cand = await buildCands(); if (!cand.length) throw new Error('no memory mapping available (WasmBoy constants/exports missing)'); }
+  for (const cd of (lockedHow ? cand.filter(c => c.n === lockedHow) : cand)) {
+    let get = null; try { get = await readWith(cd); } catch {}
+    if (get && (lockedHow || plausible(get))) { if (!lockedHow) { lockedHow = cd.n; console.log('LA memory mapping:', cd.n); } return { get, how: cd.n }; }
+  }
+  return null;   // not in-game yet (hearts still 0) or no mapping matched
+}
+
+/* ---------- multiplayer state ---------- */
+const me = { id:'', name:'', ind:0, dg:0, room:0, x:0, y:0, dir:0, hp:0, mhp:0, ins:0, chat:'', chatExpires:0, cid:0, hue:0 };
+const remotes = new Map();     // id -> {pkt..., rx, ry, lastSeen, chatUntil}
+const lastSeq = new Map();     // origin id -> highest seq seen (dedupe)
+const conns = new Map();       // peer id -> DataConnection
+let seq = 0, lastSent = '', lastSentAt = 0;
+
+$('nameInput').value = (() => { try { return localStorage.getItem('pk-name'); } catch {} })() || 'Link' + Math.floor(Math.random() * 900 + 100);
+me.name = $('nameInput').value;
+me.hue = (() => { try { const v = localStorage.getItem('pk-hue'); if (v !== null) return +v; } catch {} return Math.floor(Math.random() * 360); })();
+$('hueInput').value = me.hue;
+$('hueInput').oninput = e => { me.hue = +e.target.value; try { localStorage.setItem('pk-hue', me.hue); } catch {} };
+$('nameInput').oninput = e => { me.name = clean(e.target.value, 12) || 'Trainer'; try { localStorage.setItem('pk-name', me.name); } catch {} };
+
+function packet() {
+  return { id:me.id, name:me.name, ind:me.ind, dg:me.dg, room:me.room, x:me.x, y:me.y, dir:me.dir, hp:me.hp, mhp:me.mhp, ins:me.ins, chat:me.chat, chatExpires:me.chatExpires, cid:me.cid, hue:me.hue, seq:++seq, ts:Date.now() };
+}
+function sendAll(pkt, except) {
+  for (const [id, c] of conns) if (id !== except && c.open) try { c.send(pkt); } catch {}
+}
+function broadcast(force) {
+  if (!me.id) return;
+  const now = performance.now();
+  if (me.chat && Date.now() > me.chatExpires) { me.chat = ''; force = true; }
+  const key = [me.name, me.ind, me.dg, me.room, me.x, me.y, me.dir, me.hp, me.mhp, me.ins, me.chat, me.hue].join('|');
+  if (force || key !== lastSent || now - lastSentAt >= 2000) {
+    lastSent = key; lastSentAt = now; sendAll(packet());
+  }
+}
+
+function receive(pkt, fromConn) {
+  if (!pkt || typeof pkt !== 'object' || !pkt.id || pkt.id === me.id) return;
+  const s = num(pkt.seq);
+  if (s <= (lastSeq.get(pkt.id) ?? -1)) return;            // duplicate / stale
+  lastSeq.set(pkt.id, s); dead.delete(pkt.id);   // a packet means that peer is alive
+  sendAll(pkt, fromConn.peer);                              // relay to everyone else
+  const clean_ = { id:String(pkt.id).slice(0, 64), name:clean(pkt.name, 12) || 'Link', ind:num(pkt.ind) ? 1 : 0, dg:num(pkt.dg), room:num(pkt.room), x:num(pkt.x), y:num(pkt.y),
+    dir:num(pkt.dir), hp:num(pkt.hp), mhp:num(pkt.mhp), ins:num(pkt.ins), chat:clean(pkt.chat, 100), chatExpires:num(pkt.chatExpires), cid:num(pkt.cid), hue:pkt.hue == null ? -1 : num(pkt.hue), seq:s, ts:num(pkt.ts) };
+  let r = remotes.get(clean_.id);
+  if (!r) { r = { rx:clean_.x, ry:clean_.y }; remotes.set(clean_.id, r); addSys(clean_.name + ' joined'); }
+  if (!sameRoom(r, clean_)) { r.rx = clean_.x; r.ry = clean_.y; }   // new room: snap, don't glide
+  const rem = clean_.chat ? Math.max(0, Math.min(5000, clean_.chatExpires - clean_.ts)) : 0;
+  if (clean_.chat && clean_.cid !== r.cid) {                 // a new message (heartbeats repeat the same cid)
+    r.chatUntil = performance.now() + (rem || 5000);
+    addChat(clean_.name, clean_.chat, clean_.hue >= 0 ? clean_.hue : hue(clean_.id));
+  }
+  Object.assign(r, clean_, { lastSeen: performance.now(), raw: pkt });
+}
+
+/* ---------- PeerJS ---------- */
+const peer = new Peer();
+function wire(c) {
+  c.on('open', () => {
+    conns.set(c.peer, c);
+    c.send(packet());                                       // introduce myself
+    for (const r of remotes.values()) if (r.raw) try { c.send(r.raw); } catch {}  // and share known players
+    setStatus('Connected to ' + conns.size + ' peer(s).');
+  });
+  c.on('data', d => receive(d, c));
+  const drop = () => {
+    if (conns.get(c.peer) === c) conns.delete(c.peer);
+    dead.set(c.peer, performance.now());                       // excluded from host election until it talks again
+    const r = remotes.get(c.peer); if (r) { remotes.delete(c.peer); addSys((r.name || 'A player') + ' disconnected'); }
+  };
+  c.on('close', drop); c.on('error', drop);
+}
+let wantJoin = ''; const pending = new Map(), dead = new Map();
+function join(id) {
+  id = id.trim(); if (!id || id === me.id || conns.has(id)) return;
+  const now = performance.now(); if (now - (pending.get(id) ?? -1e9) < 4000) return; pending.set(id, now);
+  wire(peer.connect(id, { reliable:true }));
+}
+peer.on('open', id => {
+  me.id = id; $('pid').textContent = id;
+  const h = location.hash.slice(1); if (h) { wantJoin = h; join(h); }
+});
+peer.on('connection', wire);
+peer.on('error', e => {
+  setStatus('PeerJS: ' + e.type);
+  if (e.type === 'peer-unavailable') { const m = /peer\s+(\S+)/.exec(e.message || ''); if (m) { dead.set(m[1], performance.now()); remotes.delete(m[1]); } }
+});
+peer.on('disconnected', () => { try { peer.reconnect(); } catch {} });   // lost the signalling server: re-register under the same ID
+
+/* Host migration: everyone knows the roster (relayed packets). Host = lowest live Peer ID. If I lose all links,
+   the lowest ID waits for the others and everyone else reconnects to it, so the lobby survives a host crash. */
+const roster = () => [me.id, ...remotes.keys()].filter(id => id === me.id || !dead.has(id)).sort();
+setInterval(() => {
+  if (!me.id) return;
+  const now = performance.now(); for (const [k, t] of dead) if (now - t > 30000) dead.delete(k);
+  if ([...conns.values()].some(c => c.open)) return;                       // still linked to someone
+  const others = roster().filter(i => i !== me.id);
+  if (!others.length) { if (wantJoin) join(wantJoin); return; }            // nobody known: keep retrying the invite
+  if (roster()[0] !== me.id) { setStatus('Host lost: reconnecting via ' + others[0].slice(0, 6) + '…'); join(others[0]); }
+  else setStatus('You are the new host. Waiting for players to reconnect…');
+}, 2000);
+$('copyBtn').onclick = async () => {
+  const url = location.origin + location.pathname + '#' + me.id;
+  try { await navigator.clipboard.writeText(url); setStatus('Invite link copied!'); } catch { prompt('Copy invite link:', url); }
+};
+$('joinBtn').onclick = () => join($('joinInput').value);
+
+/* ---------- ghost / dummy player (test) ----------
+   A genuine second PeerJS Peer created in this tab. It connects to our peer ID over a real
+   WebRTC data channel and sends the same packets as any player, so signalling, relaying,
+   dedupe, timeouts, the overlay and the chat bubble are all exercised end to end. */
+let ghost = null;
+const RING = (() => {                       // 16-tile loop, 2 tiles away from the local player
+  const r = [];
+  for (let x = -2; x <= 2; x++) r.push([x, -2]);
+  for (let y = -1; y <= 2; y++) r.push([2, y]);
+  for (let x = 1; x >= -2; x--) r.push([x, 2]);
+  for (let y = 1; y >= -1; y--) r.push([-2, y]);
+  return r;
+})();
+function banishGhost() {
+  if (!ghost) return;
+  clearInterval(ghost.timer);
+  try { ghost.peer.destroy(); } catch {}
+  remotes.delete(ghost.id); lastSeq.delete(ghost.id);
+  ghost = null; $('ghostBtn').textContent = '👻 Summon Ghost'; setStatus('Ghost banished.');
+}
+function ghostTick(g) {
+  if (!g.conn || !g.conn.open) return;
+  g.ticks++;
+  if (g.ticks % 4 === 0) { g.prev = RING[g.step]; g.step = (g.step + 1) % RING.length; }   // one tile / 400ms
+  const [dx, dy] = RING[g.step], [px, py] = g.prev || RING[g.step];
+  if (dx > px) g.dir = 0; else if (dx < px) g.dir = 1; else if (dy > py) g.dir = 3; else if (dy < py) g.dir = 2;   // 0 right, 1 left, 2 up, 3 down
+  if (g.ticks % 80 === 0) { g.chat = 'Boo!'; g.chatExpires = Date.now() + 5000; g.cid = (g.cid || 0) + 1; }   // chat every 8s
+  if (g.chat && Date.now() > g.chatExpires) g.chat = '';
+  const cl = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const st = { id:g.id, name:'Ghost', ind:me.ind, dg:me.dg, room:me.room, x:cl(me.x + dx * 16, 12, 148), y:cl(me.y + dy * 16, 12, 116), dir:g.dir ?? 3,
+    hp:2.5, mhp:3, ins:0, chat:g.chat || '', chatExpires:g.chatExpires || 0, cid:g.cid || 0 };   // circles you inside your current room
+  const key = [st.room, st.x, st.y, st.dir, st.chat].join('|');
+  if (key !== g.last || performance.now() - g.lastAt >= 2000) {                                  // on change + 2s heartbeat
+    g.last = key; g.lastAt = performance.now();
+    g.conn.send({ ...st, seq: ++g.seq, ts: Date.now() });
+  }
+}
+function summonGhost() {
+  if (ghost) return banishGhost();
+  if (!me.id) return setStatus('Wait for your Room ID before summoning a ghost.');
+  const g = ghost = { peer:new Peer(), seq:0, ticks:0, step:0, id:'', conn:null, timer:null, lastAt:0 };
+  $('ghostBtn').textContent = '✖ Banish Ghost'; setStatus('Summoning ghost…');
+  g.peer.on('open', id => {
+    g.id = id;
+    g.conn = g.peer.connect(me.id, { reliable:true });
+    g.conn.on('open', () => {
+      setStatus('Ghost joined via PeerJS (' + id.slice(0, 6) + '…). ' + 'It circles you in your current room.');
+      g.timer = setInterval(() => ghostTick(g), 100);
+    });
+    g.conn.on('close', () => { if (ghost === g) banishGhost(); });
+  });
+  g.peer.on('error', e => { setStatus('Ghost: ' + e.type); if (ghost === g) banishGhost(); });
+}
+$('ghostBtn').onclick = summonGhost;
+
+/* ---------- chat ---------- */
+const chatLog = $('chatLog');
+function logLine(cls, parts) {
+  const nearBottom = chatLog.scrollHeight - chatLog.scrollTop - chatLog.clientHeight < 30;
+  const d = document.createElement('div'); if (cls) d.className = cls;
+  for (const [c, txt, color] of parts) { const s = document.createElement('span'); s.className = c; s.textContent = txt; if (color) s.style.color = color; d.append(s); }
+  chatLog.append(d);
+  while (chatLog.childElementCount > 150) chatLog.firstChild.remove();
+  if (nearBottom) chatLog.scrollTop = chatLog.scrollHeight;
+}
+const clock = () => new Date().toTimeString().slice(0, 5);
+function addChat(name, text, h) { logLine('', [['t', clock()], ['n', name + ':', `hsl(${h},75%,70%)`], ['x', text]]); }
+function addSys(text) { logLine('sys', [['t', clock()], ['x', '* ' + text]]); }
+function sendChat() {
+  const t = clean(chatInput.value, 100).trim(); if (!t) return;
+  me.cid++; me.chat = t; me.chatExpires = Date.now() + 5000; me.chatUntil = performance.now() + 5000;
+  addChat(me.name, t, me.hue);
+  broadcast(true); chatInput.value = '';
+}
+chatInput.addEventListener('keydown', e => {
+  if (e.key === 'Enter') { sendChat(); chatInput.blur(); }      // back to the game after sending
+  else if (e.key === 'Escape') { chatInput.value = ''; chatInput.blur(); }
+});
+$('sendBtn').onclick = () => { sendChat(); chatInput.focus(); };
+
+/* ---------- sprite + overlay drawing ---------- */
+function sprite(c, x, y, dir, h, step) {   // 16x16 Link; dir: 0 right, 1 left, 2 up, 3 down; h = tunic hue
+  x = Math.round(x); y = Math.round(y);
+  const R = (a, b, w, hh, f) => { c.fillStyle = f; c.fillRect(x + a, y + b, w, hh); };
+  const tun = `hsl(${h},68%,42%)`, tunL = `hsl(${h},68%,58%)`, hair = '#8a4b1f', skin = '#f8c89c', boot = '#5a3516', shield = '#3b66d9';
+  R(2,0,12,16,'#000');                                                  // outline
+  R(4,1,8,6,hair);                                                      // hair
+  if (dir === 3) { R(5,4,6,3,skin); R(6,5,1,1,'#000'); R(9,5,1,1,'#000'); }
+  else if (dir === 1) { R(4,4,4,3,skin); R(5,5,1,1,'#000'); }
+  else if (dir === 0) { R(8,4,4,3,skin); R(10,5,1,1,'#000'); }
+  R(4,7,8,5,tun); R(4,7,8,1,tunL);                                      // tunic
+  R(2,8,2,3,skin); R(12,8,2,3,skin);                                    // hands
+  if (dir === 3) R(11,8,3,5,shield); else if (dir === 1 || dir === 2) R(2,8,3,5,shield);   // shield
+  if (step) { R(4,12,3,2,boot); R(9,13,3,2,boot); } else { R(4,13,3,2,boot); R(9,12,3,2,boot); }
+}
+// Text is drawn in real canvas pixels (identity transform, 4x the Game Boy grid), so it stays sharp.
+// cx / y / bottom are given in Game Boy pixels and converted here.
+function bubble(c, cx, bottom, text) {
+  c.save(); c.setTransform(1, 0, 0, 1, 0, 0);
+  c.font = `10px ${FONT}`; c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+  const maxW = 300, lineH = 15, pad = 8, lines = [];
+  let cur = '';
+  for (const word of text.split(/\s+/)) {
+    let w = word; while (c.measureText(w).width > maxW) w = w.slice(0, -1);   // hard-cut absurdly long words
+    const test = cur ? cur + ' ' + w : w;
+    if (c.measureText(test).width <= maxW) cur = test; else { lines.push(cur); cur = w; }
+  }
+  if (cur) lines.push(cur);
+  if (lines.length > 3) { lines.length = 3; lines[2] = lines[2].replace(/.{0,2}$/, '') + '…'; }
+  const tw = Math.max(...lines.map(l => c.measureText(l).width));
+  const w = Math.ceil(tw) + pad * 2, h = lines.length * lineH + pad * 2 - 4;
+  const cx4 = cx * 4, tip = bottom * 4;
+  const x = Math.round(Math.max(4, Math.min(636 - w, cx4 - w / 2))), y = Math.round(tip - h - 10);
+  const tx = Math.round(Math.max(x + 12, Math.min(x + w - 12, cx4)));
+  c.fillStyle = '#000'; c.fillRect(x - 3, y - 3, w + 6, h + 6);
+  c.beginPath(); c.moveTo(tx - 9, y + h + 2); c.lineTo(tx + 9, y + h + 2); c.lineTo(tx, tip + 3); c.closePath(); c.fill();
+  c.fillStyle = '#fff'; c.fillRect(x, y, w, h);
+  c.beginPath(); c.moveTo(tx - 6, y + h - 1); c.lineTo(tx + 6, y + h - 1); c.lineTo(tx, tip - 1); c.closePath(); c.fill();
+  c.fillStyle = '#1a1c2c';
+  lines.forEach((l, i) => c.fillText(l, x + pad, y + pad + 8 + i * lineH - 2));
+  c.restore();
+}
+function label(c, cx, y, name) {
+  c.save(); c.setTransform(1, 0, 0, 1, 0, 0);
+  c.font = `10px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+  c.lineJoin = 'round'; c.lineWidth = 4; c.strokeStyle = '#000'; c.strokeText(name, cx * 4, y * 4);
+  c.fillStyle = '#fff'; c.fillText(name, cx * 4, y * 4);
+  c.restore();
+}
+
+let lastT = performance.now();
+const lerp = (a, b, dt) => a + (b - a) * Math.min(1, 1 - Math.exp(-dt / 50));   // ~95% in 150ms
+const SPR = { dx: 8, dy: 8 };   // sprite top-left = (x - 8, y - 8) on the 160x144 grid; tweak here if it looks offset
+
+function drawOverlay(t, dt) {
+  octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, 640, 576);
+  octx.setTransform(4, 0, 0, 4, 0, 0); octx.imageSmoothingEnabled = false;
+  const testMode = !!ghost && !ramOk;   // no game data yet: still show the ghost so the connection can be tested
+  const show = (romLoaded && ramOk) || testMode;
+  const list = [];
+  for (const r of remotes.values()) {
+    if (t - r.lastSeen > 7000) { remotes.delete(r.id); lastSeq.delete(r.id); addSys((r.name || 'A player') + ' left'); continue; }
+    if (Math.abs(r.rx - r.x) > 40 || Math.abs(r.ry - r.y) > 40) { r.rx = r.x; r.ry = r.y; }
+    r.rx = lerp(r.rx, r.x, dt); r.ry = lerp(r.ry, r.y, dt);
+    if (show && sameRoom(r, me)) list.push(r);
+  }
+  list.sort((a, b) => a.ry - b.ry);
+  for (const r of list) {
+    const sx = r.rx - SPR.dx, sy = r.ry - SPR.dy;
+    const moving = Math.abs(r.x - r.rx) + Math.abs(r.y - r.ry) > 0.6;
+    sprite(octx, sx, sy, r.dir & 3, r.hue >= 0 ? r.hue : hue(r.id), moving && (Math.floor(t / 120) % 2));
+    label(octx, Math.round(r.rx), Math.round(sy - 2), r.name);
+    if (r.chat && t < (r.chatUntil || 0)) bubble(octx, r.rx, sy - 6, r.chat);
+  }
+  if (me.chat && t < (me.chatUntil || 0) && show) bubble(octx, me.x, me.y - 10, me.chat);   // my own bubble
+}
+
+/* ---------- player list ---------- */
+const bits = n => { let c = 0; for (n &= 255; n; n &= n - 1) c++; return c; };
+const DNAMES = ['Tail Cave', 'Bottle Grotto', 'Key Cavern', "Angler's Tunnel", "Catfish's Maw", 'Face Shrine', "Eagle's Tower", 'Turtle Rock'];
+const ICOL = ['#7ddc6a', '#4aa3ff', '#ffd23f', '#e0a060', '#ff7a3d', '#c7a3ff', '#7fe0e0', '#ee3b4a'];
+DNAMES.forEach((n, i) => { const e = document.createElement('span'); e.className = 'bdg'; e.title = n + ' instrument'; e.style.setProperty('--c', ICOL[i]); e.textContent = i + 1; $('badges').append(e); });
+const fmt = v => (Math.round(v * 2) / 2).toString();
+function renderHud() {
+  const hc = $('hearts'), max = ramOk ? Math.max(0, Math.min(14, Math.round(me.mhp))) : 0;
+  if (hc.children.length !== max) { hc.textContent = ''; for (let i = 0; i < max; i++) { const e = document.createElement('span'); e.textContent = '♥'; hc.append(e); } }
+  [...hc.children].forEach((e, i) => { const v = me.hp - i; e.className = 'h ' + (v >= 1 ? 'full' : v >= 0.5 ? 'half' : 'empty'); });
+  [...$('badges').children].forEach((e, i) => e.classList.toggle('on', ramOk && !!((me.ins >> i) & 1)));
+  $('dgInfo').textContent = ramOk ? locName(me) : 'Waiting for game data…';
+}
+function renderPlayers() {
+  const ul = $('players'); ul.textContent = '';
+  const add = (name, o, cls, extra) => {
+    const li = document.createElement('li'); if (cls) li.className = cls;
+    const a = document.createElement('span'), b = document.createElement('span');
+    a.textContent = name; b.textContent = locName(o) + (extra || ''); li.title = locName(o); li.append(a, b); ul.append(li);
+  };
+  const here = r => { if (!ramOk || !sameRoom(r, me)) return ''; const dx = Math.round((r.x - me.x) / 16), dy = Math.round((r.y - me.y) / 16);   // locator: tiles away in the same room
+    return dx || dy ? ` · ${Math.abs(dx)}${dx < 0 ? 'W' : 'E'} ${Math.abs(dy)}${dy < 0 ? 'N' : 'S'}` : ' · here'; };
+  const hp = o => ' ♥' + fmt(o.hp || 0) + '/' + Math.round(o.mhp || 0);
+  add(me.name + ' (you)' + (ramOk ? hp(me) : ''), me, 'me');
+  [...remotes.values()].sort((a, b) => sameRoom(b, me) - sameRoom(a, me))
+    .forEach(r => add(r.name + hp(r) + ' ✦' + bits(r.ins), r, '', here(r)));
+  $('count').textContent = 1 + remotes.size; renderHud();
+  $('led').className = conns.size ? 'on' : '';
+  $('ledText').textContent = conns.size ? conns.size + ' LINKED' : (me.id ? 'WAITING' : 'OFFLINE');
+  let why = 'visible';
+  if (!romLoaded || !ramOk) why = ghost ? 'test mode (no game data yet)' : (romLoaded ? 'no game data' : 'no ROM');
+  const gs = ghost ? (ghost.conn && ghost.conn.open ? 'ghost linked' : 'ghost connecting…') : 'no ghost';
+  $('netInfo').textContent = `net: ${conns.size} conn · ${remotes.size} remote · ${gs} · overlay ${why} · host ${roster()[0] === me.id ? 'you' : (roster()[0] || '').slice(0, 6)}`;
+}
+setInterval(renderPlayers, 500);
+
+/* ---------- main loop ---------- */
+let busy = false;
+async function poll() {
+  if (busy || !romLoaded || document.hidden) return;   // never read RAM while the tab is hidden
+  busy = true; let ok = false;
+  try {
+    const r = await readRam();
+    if (r) {
+      ok = true;
+      const g = r.get;
+      me.x = g(0xFF98); me.y = g(0xFF99); me.dir = g(0xFF9E) & 3; me.ind = g(0xDBA5) ? 1 : 0; me.dg = g(0xFFF7); me.room = g(0xFFF6); ramFails = 0;
+      const mh = g(0xDB5B); me.mhp = mh > 20 ? mh / 8 : mh; me.hp = g(0xDB5A) / 8;   // DB5A is eighths of a heart; DB5B is hearts (guarded in case it is eighths)
+      me.ins = 0; for (let i = 0; i < 8; i++) if (g(0xDB65 + i)) me.ins |= 1 << i;    // instruments: wHasInstrument1-8 (my recollection, not in your spec)
+      if (r.how !== lastHow) { lastHow = r.how; console.log('RAM source:', r.how); }
+      ramInfo.textContent = `RAM ✓ [${r.how}] ${me.ind ? 'indoor dg=' + hex(me.dg) : 'overworld'} room ${hex(me.room)} x=${me.x} y=${me.y} dir=${me.dir} ♥${me.hp}/${me.mhp}`;
+    } else ramInfo.textContent = 'RAM: scanning for Game Boy memory… (start or load a game)';
+  } catch (e) { ramFails++; ramInfo.textContent = 'RAM error: ' + e.message; }
+  ramOk = ok; busy = false;
+}
+// Called by WasmBoy's updateGraphicsCallback once per emulated frame: draw only, never touch the worker.
+function frameTick() {
+  const t = performance.now(), dt = Math.min(100, t - lastT); lastT = t;
+  drawOverlay(t, dt);
+}
+// RAM reads + network broadcast throttled to 10 Hz so the WasmBoy worker queue isn't flooded.
+setInterval(async () => { await poll(); broadcast(false); }, 100);
+// Tab switching: browsers stop requestAnimationFrame in hidden tabs, and WasmBoy's save-state read pauses/resumes
+// the core, so a pause that lands while hidden can leave the emulator stopped. Resume explicitly.
+async function resumeEmu() {
+  if (!romLoaded || document.hidden) return;
+  try {
+    gains.forEach(g => g.context.state === 'suspended' && g.context.resume());
+    if (!busy && WasmBoy.isPlaying && !WasmBoy.isPlaying()) { await WasmBoy.play(); lastT = performance.now(); }
+  } catch (e) { console.warn('resume failed', e); }
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) releaseAll(); else setTimeout(resumeEmu, 50); });
+addEventListener('focus', () => setTimeout(resumeEmu, 50));
+setInterval(resumeEmu, 1000);   // watchdog: if the core is ever left paused while visible, restart it
+// Keep the overlay clear (and bubbles expiring) even if no emulator frames are arriving.
+// (also covers the case where WasmBoy's graphics callback never fires: redraw ~20x/s if it has gone quiet)
+setInterval(() => { if (!romLoaded || performance.now() - lastCbAt > 200) frameTick(); }, 50);
+</script>
+</body>
+</html>
